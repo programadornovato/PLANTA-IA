@@ -72,7 +72,7 @@
   /* portada */
   #intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .7s;z-index:5}
   #intro.hide{opacity:0;pointer-events:none}
-  #intro svg{height:min(44vh,430px);margin-bottom:10px;overflow:visible;filter:drop-shadow(0 0 22px rgba(40,224,170,.25))}
+  #intro svg{height:min(50vh,500px);margin-bottom:10px;overflow:visible;filter:drop-shadow(0 0 22px rgba(40,224,170,.25))}
   #intro .k{font-size:14px;letter-spacing:.4em;color:#3fe0b0;font-weight:700}
   #intro h1{font-size:76px;margin:10px 0 6px;font-weight:900;letter-spacing:.04em;
     background:linear-gradient(90deg,#7CF05A,#1FE0A8,#22C7E8);-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -131,12 +131,10 @@
 <g fill="#D4AF37"><circle cx="52" cy="148" r="3.5"/><circle cx="78" cy="148" r="3.5"/><circle cx="104" cy="148" r="3.5"/><circle cx="130" cy="148" r="3.5"/></g>
 <g font-size="9.5" font-weight="600" text-anchor="middle" fill="#fff"><text x="52" y="163">GND</text><text x="78" y="163">VCC</text><text x="104" y="163">SCL</text><text x="130" y="163">SDA</text></g>
 <rect x="40" y="169" width="116" height="70" rx="2" fill="#0B0B0B"/>
-<g fill="#8FE9FF" stroke="none"><ellipse cx="64" cy="206" rx="8" ry="9"/><ellipse cx="98" cy="206" rx="8" ry="9"/>
+<g transform="translate(17 0)"><g fill="#8FE9FF" stroke="none"><ellipse cx="64" cy="206" rx="8" ry="9"/><ellipse cx="98" cy="206" rx="8" ry="9"/>
 <path d="M80 189C70 189 62 184 58 176C70 174 78 179 81 186C84 179 92 174 104 176C100 184 92 189 82 189Z"/></g>
 <g fill="#0B0B0B"><circle cx="64" cy="207" r="5"/><circle cx="98" cy="207" r="5"/></g><g fill="#8FE9FF"><circle cx="62" cy="204" r="1.8"/><circle cx="96" cy="204" r="1.8"/></g>
-<path d="M75 222Q81 228 87 222" fill="none" stroke="#8FE9FF" stroke-width="1.8" stroke-linecap="round"/>
-<rect x="126" y="176" width="16" height="40" rx="3" fill="none" stroke="#8FE9FF" stroke-width="1.5"/><rect x="129" y="192" width="10" height="21" fill="#8FE9FF"/>
-<text x="134" y="231" font-size="11" font-weight="700" text-anchor="middle" fill="#8FE9FF">55%</text>
+<path d="M75 222Q81 228 87 222" fill="none" stroke="#8FE9FF" stroke-width="1.8" stroke-linecap="round"/></g>
 <text class="th lbl" x="98" y="268" text-anchor="middle">OLED 0.96" 128x64</text>
 </g>
 <g id="c-mic" class="comp">
@@ -181,6 +179,9 @@
 <path d="M0 4C-2 22-14 28-22 40M0 4C2 26 6 34 4 54M0 4C6 20 20 24 28 40" fill="none" stroke="#C9A67A" stroke-width="2.500" stroke-linecap="round"/>
 <g fill="#D9DEE4" stroke="#8E959C" stroke-width=".8"><path d="M74 8H83V54L78.500 62L74 54Z"/><path d="M89 8H98V54L93.500 62L89 54Z"/></g><rect x="-100" y="-26" width="240" height="32" rx="6" fill="#DB7A4C" stroke="#7E3A1E" stroke-width="1.5"/><path d="M-90 -18H60" stroke="#F2A27A" stroke-width="3" stroke-linecap="round" opacity=".7"/><text class="th lbl" x="110" y="-78">Sonda</text><text class="ts sub" x="110" y="-62">YL-69</text></g></g>
 <g id="c-tip" class="comp">
+<defs><pattern id="hoyos" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="1.6" fill="#7F9A90" fill-opacity=".45"/></pattern></defs>
+<rect x="216" y="712" width="372" height="160" rx="10" fill="#7F9A90" fill-opacity=".10" stroke="#7F9A90" stroke-opacity=".45"/><rect x="222" y="718" width="360" height="148" fill="url(#hoyos)"/>
+<text class="ts sub" x="228" y="734">Protoboard</text>
 <rect x="380" y="606" width="80" height="50" rx="4" fill="#AEB4BB" stroke="#7A8088"/><circle cx="420" cy="625" r="9" fill="var(--bg)" stroke="#7A8088"/>
 <g fill="#C9CED4" stroke="#8E959C" stroke-width=".8"><rect x="388.500" y="696" width="7" height="46"/><rect x="416.500" y="696" width="7" height="46"/><rect x="444.500" y="696" width="7" height="46"/></g>
 <rect x="378" y="644" width="84" height="54" rx="4" fill="#1B1D21" stroke="#3A3F47"/>
@@ -194,9 +195,9 @@
 <text class="ts lbl" x="270" y="830" text-anchor="middle">1 kΩ</text>
 </g>
 <g id="c-r10k" class="comp">
-<rect x="478" y="784" width="8" height="52" rx="2" fill="#C9CED4"/><rect x="472" y="788" width="20" height="44" rx="8" fill="#E4C99A" stroke="#A98B55"/>
-<rect x="472" y="795" width="20" height="4" fill="#6D3B1A"/><rect x="472" y="803" width="20" height="4" fill="#111"/><rect x="472" y="811" width="20" height="4" fill="#EF7D1A"/><rect x="472" y="821" width="20" height="3" fill="#C9A227"/>
-<text class="ts lbl" x="500" y="815">10 kΩ</text>
+<rect x="516" y="784" width="8" height="52" rx="2" fill="#C9CED4"/><rect x="510" y="788" width="20" height="44" rx="8" fill="#E4C99A" stroke="#A98B55"/>
+<rect x="510" y="795" width="20" height="4" fill="#6D3B1A"/><rect x="510" y="803" width="20" height="4" fill="#111"/><rect x="510" y="811" width="20" height="4" fill="#EF7D1A"/><rect x="510" y="821" width="20" height="3" fill="#C9A227"/>
+<text class="ts lbl" x="538" y="815">10 kΩ</text>
 </g>
 <g id="c-pump" class="comp">
 <path d="M812 690L820 830Q821 836 828 836H906Q913 836 914 830L922 690" fill="rgba(160,220,255,.10)"/>
@@ -206,19 +207,19 @@
 <path d="M888 779V628Q888 600 914 600H934Q960 600 960 624V634" fill="none" stroke="var(--hose)" stroke-width="7"/>
 <path class="hosewater" d="M888 779V628Q888 600 914 600H934Q960 600 960 624V634"/>
 <g class="gotas" fill="#4DB8FF"><path d="M960 634c-4 6-4 10 0 10s4-4 0-10"/><path d="M960 634c-4 6-4 10 0 10s4-4 0-10"/><path d="M960 634c-4 6-4 10 0 10s4-4 0-10"/></g>
-<path d="M792 640C826 640 828 690 844 786" fill="none" stroke="#E04848" stroke-width="2.6"/><path d="M792 670C816 668 822 710 842 796" fill="none" stroke="#6E7686" stroke-width="2.6"/>
+<path d="M792 740C808 740 798 676 814 676S826 740 844 786" fill="none" stroke="#E04848" stroke-width="2.6"/><path d="M792 770C814 770 794 668 812 668S820 750 842 796" fill="none" stroke="#6E7686" stroke-width="2.6"/>
 <path d="M812 690L820 830Q821 836 828 836H906Q913 836 914 830L922 690" fill="none" stroke="#BFE9FF" stroke-opacity=".8" stroke-width="2.500"/>
-<rect x="750" y="624" width="44" height="62" rx="5" fill="#20303A" stroke="#4C6A78"/><g fill="#C8CCD0" stroke="#8E959C"><circle cx="760" cy="640" r="4.5"/><circle cx="760" cy="670" r="4.5"/></g>
-<g class="th" fill="#fff" text-anchor="middle"><text x="780" y="645">+</text><text x="780" y="675">−</text></g>
+<rect x="750" y="724" width="44" height="62" rx="5" fill="#20303A" stroke="#4C6A78"/><g fill="#C8CCD0" stroke="#8E959C"><circle cx="760" cy="740" r="4.5"/><circle cx="760" cy="770" r="4.5"/></g>
+<g class="th" fill="#fff" text-anchor="middle"><text x="780" y="745">+</text><text x="780" y="775">−</text></g>
 <text class="th lbl" x="867" y="858" text-anchor="middle">Bomba de agua</text>
 </g>
 <g id="c-diode" class="comp">
-<rect x="680" y="680" width="20" height="36" rx="3" fill="#17191D" stroke="#7B828C"/><rect x="680" y="685" width="20" height="7" fill="#E6EAF0"/>
-<text class="ts lbl" x="672" y="703" text-anchor="end">1N4007</text>
+<rect x="662" y="710" width="36" height="20" rx="3" fill="#17191D" stroke="#7B828C"/><rect x="686" y="710" width="7" height="20" fill="#E6EAF0"/>
+<text class="ts lbl" x="680" y="702" text-anchor="middle">1N4007</text><text class="ts sub" x="680" y="748" text-anchor="middle">franja al +</text>
 </g>
 <g id="c-cap" class="comp">
-<rect x="517" y="668" width="26" height="56" rx="5" fill="#1E3F8A" stroke="#6F9BFF"/><rect x="517" y="708" width="26" height="12" fill="#D8E0EE"/><path d="M525 714h10" stroke="#1E3F8A" stroke-width="2.500"/>
-<text class="ts lbl" x="551" y="690">470 µF</text><text class="ts sub" x="551" y="720">franja (−)</text>
+<rect x="632" y="627" width="56" height="26" rx="5" fill="#1E3F8A" stroke="#6F9BFF"/><rect x="636" y="627" width="12" height="26" fill="#D8E0EE"/><path d="M638 640h8" stroke="#1E3F8A" stroke-width="2.500"/>
+<text class="ts lbl" x="660" y="617" text-anchor="middle">470 µF</text><text class="ts sub" x="660" y="670" text-anchor="middle">franja a GND</text>
 </g>
 
 <g id="wires"></g>
@@ -238,7 +239,7 @@
 </div>
 
 <div id="intro">
-  <svg viewBox="-130 -178 300 340" xmlns="http://www.w3.org/2000/svg"><g id="maceta0"><g class="planta"></g>
+  <svg viewBox="-130 -292 300 454" xmlns="http://www.w3.org/2000/svg"><g id="maceta0"><g class="planta"></g>
 <path d="M-88 0H128L106 150Q105 158 96 158H-56Q-65 158 -66 150Z" fill="#C4633A" stroke="#7E3A1E" stroke-width="1.5"/>
 <path d="M-76 6H116L106 84Q84 92 62 84T18 86T-26 84T-65 84Z" fill="#4A2E1F"/>
 <g fill="#7A5236"><circle cx="-48" cy="30" r="3"/><circle cx="-20" cy="62" r="2.500"/><circle cx="34" cy="70" r="3"/><circle cx="54" cy="28" r="2.500"/><circle cx="-54" cy="66" r="2"/><circle cx="60" cy="60" r="2"/></g>
@@ -246,7 +247,7 @@
 <rect x="-100" y="-26" width="240" height="32" rx="6" fill="#DB7A4C" stroke="#7E3A1E" stroke-width="1.5"/><path d="M-90 -18H60" stroke="#F2A27A" stroke-width="3" stroke-linecap="round" opacity=".7"/></g></svg>
   <div class="k">TUTORIAL · ESP32-S3 + IA</div>
   <h1>PLANTA IA</h1>
-  <p>La planta que te regaña y se riega sola</p>
+  <p>La planta cariñosa que habla y se riega sola</p>
   <div class="press">Presiona ENTER ▶</div>
 </div>
 <div id="tip"></div>
@@ -280,23 +281,23 @@ const W={
  pr2:{g:"Sensor YL-69",c:C.soil,t:["Módulo","Sonda (cable 2)"],d:"M927 190H1130V586"},
  g1:{g:"Transistor TIP122",c:C.base,t:["IO17","1 kΩ"],d:"M190 136H172V850H232"},
  g2:{g:"Transistor TIP122",c:C.base,t:["1 kΩ","Base"],d:"M308 850H392V742"},
- src:{g:"Transistor TIP122",c:C.gnd,t:["Emisor","GND"],d:"M448 742V752H482V502",dot:[482,502,C.gnd]},
- g3:{g:"Transistor TIP122",c:C.pull,t:["Base","10 kΩ"],d:"M392 850H482V836",dot:[392,850,C.pull]},
- g4:{g:"Transistor TIP122",c:C.pull,t:["10 kΩ","Emisor"],d:"M482 784V776A6 6 0 0 0 482 764V752",dot:[482,752,C.gnd]},
- pplus:{g:"Bomba de agua",c:C.v5,t:["5V","Bomba +"],d:"M452 296H496V640H755"},
- pminus:{g:"Bomba de agua",c:C.water,t:["Colector","Bomba −"],d:"M420 742V770H722V670H755"},
- d1:{g:"Bomba de agua",c:C.v5,t:["Diodo (franja)","5V"],d:"M690 680V640",dot:[690,640,C.v5]},
- d2:{g:"Bomba de agua",c:C.water,t:["Diodo (otro lado)","Colector"],d:"M690 716V770",dot:[690,770,C.water]},
- c1:{g:"Bomba de agua",c:C.v5,t:["Capacitor (+)","5V"],d:"M530 668V640",dot:[530,640,C.v5]},
- c2:{g:"Bomba de agua",c:C.gnd,t:["Capacitor (franja)","GND"],d:"M530 724V752H482"}
+ src:{g:"Transistor TIP122",c:C.gnd,t:["Emisor","GND"],d:"M448 742V752H600V592H482V502",dot:[482,502,C.gnd]},
+ g3:{g:"Transistor TIP122",c:C.pull,t:["Base","10 kΩ"],d:"M392 850H520V836",dot:[392,850,C.pull]},
+ g4:{g:"Transistor TIP122",c:C.pull,t:["10 kΩ","Emisor"],d:"M520 784V752",dot:[520,752,C.gnd]},
+ pplus:{g:"Bomba de agua",c:C.v5,t:["5V","Bomba +"],d:"M452 296H496V575H720V740H755"},
+ pminus:{g:"Bomba de agua",c:C.water,t:["Colector","Bomba −"],d:"M420 742V770H514A6 6 0 0 1 526 770H755"},
+ d1:{g:"Bomba de agua",c:C.v5,t:["Diodo (franja)","5V"],d:"M698 720H720",dot:[720,720,C.v5]},
+ d2:{g:"Bomba de agua",c:C.water,t:["Diodo (otro lado)","Colector"],d:"M662 720H640V770",dot:[640,770,C.water]},
+ c1:{g:"Bomba de agua",c:C.v5,t:["Capacitor 470 µF: pata +","5V"],d:"M688 640H720",dot:[720,640,C.v5]},
+ c2:{g:"Bomba de agua",c:C.gnd,t:["El mismo capacitor: franja","GND"],d:"M632 640H600",dot:[600,640,C.gnd]}
 };
 const FULL=[0,0,1260,880];
 const STEPS=[
  {intro:true,view:FULL},
  {n:"Paso 1",title:"ESP32-S3 N16R8",sub:"El cerebro de la planta.",comps:["c-board"],wires:[],view:[130,18,384,482]},
- {n:"Paso 2",title:"Pantalla OLED",sub:"Aquí muestra su humedad y su estado.",comps:["c-oled"],wires:["sda","scl","ovcc","ognd"],view:[-312,5,844,560]},
+ {n:"Paso 2",title:"Pantalla OLED",sub:"Aquí verás su cara: feliz o triste según el agua.",comps:["c-oled"],wires:["sda","scl","ovcc","ognd"],view:[-312,5,844,560]},
  {n:"Paso 3",title:"Micrófono INMP441",sub:"Con esto te escucha. Siempre a 3V3, nunca a 5V.",comps:["c-mic"],wires:["ws","sck","sd","vdd","mgnd","lr"],view:[386,15,498,330]},
- {n:"Paso 4",title:"Amplificador MAX98357A + bocina",sub:"Con esto te regaña. GAIN y SD sin conectar.",comps:["c-amp","c-spk"],wires:["din","bclk","lrc","vin","agnd","spkp","spkn"],view:[293,122,664,440]},
+ {n:"Paso 4",title:"Amplificador MAX98357A + bocina",sub:"Con esto te habla. GAIN y SD sin conectar.",comps:["c-amp","c-spk"],wires:["din","bclk","lrc","vin","agnd","spkp","spkn"],view:[293,122,664,440]},
  {n:"Paso 5",title:"Sensor YL-69",sub:"Con esto siente la sed. Solo se entierran las puntas.",comps:["c-sensor","c-plant"],wires:["ao","svcc","sgnd","pr1","pr2"],notes:["<b>DO</b> sin conectar"],warn:"⚠️ Nunca a 5V: dañaría el pin IO1 del ESP32.",view:[171,-8,1300,866]},
  {n:"Paso 6",title:"Transistor TIP122",sub:"La llave electrónica del agua.",comps:["c-tip","c-rb","c-r10k"],wires:["g1","g2","src","g3","g4"],view:[-216,105,1160,770]},
  {n:"Paso 7",title:"Bomba de agua",sub:"Aquí se pone a trabajar.",comps:["c-pump","c-diode","c-cap"],wires:["pplus","pminus","d1","d2","c1","c2"],warn:"⚠️ Usa un cargador de 5V y 2A o más. El agua, lejos de la electrónica.",view:[395,270,925,612]},
@@ -325,7 +326,7 @@ function drawPlant(g,v){
   const leaf=(t,lado,len,a0,a1)=>{const p=at(t),a=L(a0,a1);return '<g transform="translate('+n(p[0])+' '+n(p[1])+') scale('+lado+' 1) rotate('+n(a)+')"><path d="M0 0C'+len*.25+' -20 '+len*.7+' -20 '+len+' 0C'+len*.7+' 13 '+len*.25+' 13 0 0Z" fill="'+verde+'" stroke="'+osc+'" stroke-width="1.5"/><path d="M4 0H'+len*.8+'" stroke="'+claro+'" stroke-width="1.8" stroke-linecap="round"/></g>'};
   const corona=[-42,0,42].map(a=>'<path transform="rotate('+n(a*L(1.5,1))+' 0 -30)" d="M0 -34C-13 -46 -11 -62 0 -72C11 -62 13 -46 0 -34Z" fill="'+(a?verde:claro)+'" stroke="'+osc+'" stroke-width="1.5"/>').join("");
   const ojo=x=>'<ellipse cx="'+x+'" cy="-2" rx="7.5" ry="'+n(L(6,9.5))+'" fill="#10231B"/><circle cx="'+(x-2.4)+'" cy="'+n(L(-3,-6))+'" r="2.8" fill="#fff"/><circle cx="'+(x+2.4)+'" cy="'+n(L(1,1.5))+'" r="1.3" fill="#fff"/>';
-  const ceja=s=>'<path d="M'+s*24+' '+n(L(-11,-15))+'L'+s*9+' '+n(L(-18,-21))+'" stroke="'+osc+'" stroke-width="2.6" stroke-linecap="round" fill="none"/>';
+  const ceja=s=>'<path d="M'+s*24+' '+n(L(-11,-18))+'Q'+s*16.5+' '+n(L(-14.5,-26))+' '+s*9+' '+n(L(-18,-19))+'" stroke="'+osc+'" stroke-width="2.6" stroke-linecap="round" fill="none"/>';
   g.innerHTML='<path d="M0 0Q'+n(cx)+' '+n(cy)+' '+n(tx)+' '+n(ty)+'" fill="none" stroke="'+osc+'" stroke-width="11" stroke-linecap="round"/><path d="M0 0Q'+n(cx)+' '+n(cy)+' '+n(tx)+' '+n(ty)+'" fill="none" stroke="'+verde+'" stroke-width="7.5" stroke-linecap="round"/>'
    +leaf(.3,1,58,62,-24)+leaf(.42,-1,56,70,-28)+leaf(.62,1,46,74,-34)
    +'<g transform="translate('+n(tx)+' '+n(ty)+') rotate('+n(rot)+')">'+corona+'<circle cx="0" cy="-72" r="'+n(L(3,6))+'" fill="'+flor+'"/>'
@@ -497,7 +498,7 @@ window.addEventListener("pointermove",e=>{
 window.addEventListener("pointerup",()=>{drag=null;document.body.style.cursor=""});
 document.addEventListener("click",()=>{if(dragged){dragged=false;return}if(cur<STEPS.length-1)go(cur+1)});
 document.addEventListener("contextmenu",e=>{e.preventDefault();go(cur-1,false)});
-drawPlant(document.querySelector("#maceta0 .planta"),0); // portada: marchita y triste
+drawPlant(document.querySelector("#maceta0 .planta"),1); // portada: derecha y contenta
 // #3 = ir directo al paso 3 · #p3 = reproducir el paso 3
 const m=location.hash.match(/^#(p?)(\d+)$/);
 if(m){const n=+m[2];if(m[1]){go(n-1,false);setTimeout(()=>go(n),50)}else go(n,false)}else go(0,false);
