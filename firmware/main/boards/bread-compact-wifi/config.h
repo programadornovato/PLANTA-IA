@@ -1,0 +1,76 @@
+#ifndef _BOARD_CONFIG_H_
+#define _BOARD_CONFIG_H_
+
+#include <driver/gpio.h>
+
+#define AUDIO_INPUT_SAMPLE_RATE  16000
+#define AUDIO_OUTPUT_SAMPLE_RATE 24000
+
+// 如果使用 Duplex I2S 模式，请注释下面一行
+#define AUDIO_I2S_METHOD_SIMPLEX
+
+#ifdef AUDIO_I2S_METHOD_SIMPLEX
+
+#define AUDIO_I2S_MIC_GPIO_WS   GPIO_NUM_4
+#define AUDIO_I2S_MIC_GPIO_SCK  GPIO_NUM_5
+#define AUDIO_I2S_MIC_GPIO_DIN  GPIO_NUM_6
+#define AUDIO_I2S_SPK_GPIO_DOUT GPIO_NUM_7
+#define AUDIO_I2S_SPK_GPIO_BCLK GPIO_NUM_15
+#define AUDIO_I2S_SPK_GPIO_LRCK GPIO_NUM_16
+
+#else
+
+#define AUDIO_I2S_GPIO_WS GPIO_NUM_4
+#define AUDIO_I2S_GPIO_BCLK GPIO_NUM_5
+#define AUDIO_I2S_GPIO_DIN  GPIO_NUM_6
+#define AUDIO_I2S_GPIO_DOUT GPIO_NUM_7
+
+#endif
+
+
+#define BUILTIN_LED_GPIO        GPIO_NUM_48
+#define BOOT_BUTTON_GPIO        GPIO_NUM_0
+#define TOUCH_BUTTON_GPIO       GPIO_NUM_47
+#define VOLUME_UP_BUTTON_GPIO   GPIO_NUM_40
+#define VOLUME_DOWN_BUTTON_GPIO GPIO_NUM_39
+
+#define DISPLAY_SDA_PIN GPIO_NUM_41
+#define DISPLAY_SCL_PIN GPIO_NUM_42
+#define DISPLAY_WIDTH   128
+
+#if CONFIG_OLED_SSD1306_128X32
+#define DISPLAY_HEIGHT  32
+#elif CONFIG_OLED_SSD1306_128X64
+#define DISPLAY_HEIGHT  64
+#elif CONFIG_OLED_SH1106_128X64
+#define DISPLAY_HEIGHT  64
+#define SH1106
+#else
+#error "OLED display type is not selected"
+#endif
+
+#define DISPLAY_MIRROR_X true
+#define DISPLAY_MIRROR_Y true
+
+
+// ===================== PLANTA IA =====================
+// Sensor de humedad YL-69 (modulo comparador). SIEMPRE a 3.3 V, nunca a 5 V.
+#define SOIL_ADC_GPIO    GPIO_NUM_1    // AO del modulo (ADC1, funciona con el WiFi encendido)
+#define SOIL_POWER_GPIO  GPIO_NUM_18   // VCC del modulo: se enciende solo al medir para que no se oxide
+// Bomba de agua: Base del transistor TIP122, con 1k en serie y 10k entre Base y Emisor (GND)
+#define PUMP_GPIO        GPIO_NUM_17
+
+// Calibracion de fabrica: punto de partida. La planta la ajusta sola con el uso.
+#define SOIL_DRY_RAW     4095
+#define SOIL_WET_RAW     1500
+
+// Riego automatico
+#define PLANT_THIRSTY_PCT      30   // por debajo de este % la planta tiene sed
+#define PLANT_WATER_SECONDS    3    // segundos de bomba en cada riego automatico
+#define PLANT_MAX_WATER_SECONDS 10  // tope de seguridad por riego
+
+// Carita de planta en la OLED con su humedad.
+// Comenta esta linea para volver a la pantalla normal de XiaoZhi.
+#define PLANTA_CARA 1
+
+#endif // _BOARD_CONFIG_H_

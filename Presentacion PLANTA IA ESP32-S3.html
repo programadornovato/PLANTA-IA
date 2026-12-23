@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLANTA IA · Presentación de conexiones</title>
+<style>
+  :root{--bg:#07140f;--hose:#12384A}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 40% 40%,#0f3a30 0%,#07181a 55%,#030a0b 100%);cursor:pointer;user-select:none}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;
+    background-image:linear-gradient(rgba(70,240,190,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(70,240,190,.06) 1px,transparent 1px);
+    background-size:40px 40px;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+  #wrap{display:flex;height:100vh;position:relative}
+  #svg{flex:1;min-width:0;height:calc(100% - 58px);mask-image:linear-gradient(90deg,#000 98%,transparent),linear-gradient(#000 96%,transparent);mask-composite:intersect;display:block;overflow:hidden}
+  .ts{font-size:12px}
+  .th{font-size:14px;font-weight:600}
+
+  .lbl{fill:#EAFBF4}.sub{fill:#9FC4B8}
+  /* componentes */
+  .comp{opacity:0;transform:scale(.75) translateY(14px);transform-box:fill-box;transform-origin:center;
+    transition:opacity .6s ease,transform .9s cubic-bezier(.2,1.5,.4,1),filter .8s ease}
+  .comp.show{opacity:1;transform:none}
+  .comp.flash{filter:drop-shadow(0 0 10px #35e6a0) drop-shadow(0 0 22px #0fb5a5)}
+
+  /* cables */
+  .wire{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+  .wg .hit{fill:none;stroke:transparent;stroke-width:16;cursor:crosshair}
+  .wg .wire{transition:stroke-width .15s}
+  #flows,#fx,#dots{pointer-events:none}
+  #tip{position:fixed;pointer-events:none;background:rgba(5,24,22,.94);border:1px solid rgba(255,255,255,.25);color:#fff;
+    padding:8px 12px;border-radius:10px;font-size:15px;white-space:nowrap;display:none;z-index:7;box-shadow:0 0 14px rgba(0,0,0,.5)}
+  #tip b{font-weight:700}
+  #conns li.hl{background:rgba(255,255,255,.08);border-radius:8px}
+  #conns li{border-radius:8px;padding-left:6px}
+  .flow{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:3 16;opacity:.75;animation:flow 1.1s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-19}}
+  .spark{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px currentColor)}
+  .ring{fill:none;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ring 1.4s ease-out forwards}
+  @keyframes ring{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.6);opacity:0}}
+  .dot{transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+
+  /* panel de texto */
+  #cap{width:380px;padding:56px 34px 80px 10px;display:flex;flex-direction:column;justify-content:center}
+  #stepnum{font-size:13px;letter-spacing:.25em;color:#3fe0b0;text-transform:uppercase;font-weight:700;opacity:0;transition:opacity .5s}
+  #ttl{font-size:34px;line-height:1.1;margin:10px 0 8px;font-weight:800;opacity:0;transform:translateY(12px);transition:all .6s}
+  #sub{font-size:17px;color:#b5d8cd;margin:0 0 22px;line-height:1.4;opacity:0;transform:translateY(12px);transition:all .6s .1s}
+  .in #stepnum,.in #ttl,.in #sub{opacity:1;transform:none}
+  #conns{list-style:none;margin:0;padding:0}
+  #conns li{display:flex;align-items:center;gap:12px;font-size:17px;padding:7px 0;opacity:0;transform:translateX(-16px);transition:all .45s}
+  #conns li.in{opacity:1;transform:none}
+  #conns .chip{width:26px;height:7px;border-radius:4px;flex:none;box-shadow:0 0 8px currentColor}
+  #conns b{font-weight:700}
+
+
+  .hosewater{fill:none;stroke:#3FA9FF;stroke-width:6;stroke-linecap:butt;stroke-dasharray:16 8;opacity:0;transition:opacity .6s}
+  .regando .hosewater{opacity:1;animation:agua .7s linear infinite}
+  @keyframes agua{to{stroke-dashoffset:-24}}
+  .gotas path{opacity:0}
+  .regando .gotas path{animation:gota .8s linear infinite}
+  .regando .gotas path:nth-child(2){animation-delay:.27s}.regando .gotas path:nth-child(3){animation-delay:.54s}
+  @keyframes gota{0%{transform:translateY(0);opacity:1}80%{opacity:1}100%{transform:translateY(14px);opacity:0}}
+  #conns li.nota{color:#9FC4B8;font-size:15.5px}
+  #conns li.nota .chip{background:none!important;border:1.5px dashed #7fa79a;box-shadow:none;height:0}
+  #warn{margin-top:18px;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(255,180,60,.6);background:rgba(255,166,43,.1);color:#FFDDA6;font-size:16px;line-height:1.4;opacity:0;transform:translateY(12px);transition:all .6s .25s}
+  #warn:empty{display:none}
+  .in #warn{opacity:1;transform:none}
+
+  /* portada */
+  #intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .7s;z-index:5}
+  #intro.hide{opacity:0;pointer-events:none}
+  #intro svg{height:min(44vh,430px);margin-bottom:10px;overflow:visible;filter:drop-shadow(0 0 22px rgba(40,224,170,.25))}
+  #intro .k{font-size:14px;letter-spacing:.4em;color:#3fe0b0;font-weight:700}
+  #intro h1{font-size:76px;margin:10px 0 6px;font-weight:900;letter-spacing:.04em;
+    background:linear-gradient(90deg,#7CF05A,#1FE0A8,#22C7E8);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 0 18px rgba(40,224,170,.5))}
+  #intro p{font-size:22px;color:#c3e8dc;margin:0}
+  #intro .press{margin-top:46px;font-size:16px;color:#fff;padding:12px 26px;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;animation:blink 1.6s ease-in-out infinite}
+  @keyframes blink{50%{opacity:.35}}
+
+  #prog{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;gap:9px;z-index:6}
+  #prog i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2);transition:all .3s}
+  #prog i.on{background:#2fe0a4;box-shadow:0 0 10px #2fe0a4;width:26px;border-radius:5px}
+  #hint{position:fixed;bottom:18px;right:22px;font-size:12px;color:rgba(255,255,255,.4);z-index:6}
+  body.clean #hint,body.clean #prog{display:none}
+</style>
+</head>
+<body>
+<div id="wrap">
+<svg id="svg" viewBox="0 0 1260 880" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+<g id="scene">
+
+<g id="c-board" class="comp">
+<rect x="184" y="40" width="276" height="436" rx="12" fill="#5B2A86" stroke="#3B1857" stroke-width="2"/>
+<circle cx="200" cy="54" r="6" fill="#0b0d1c"/><circle cx="444" cy="54" r="6" fill="#0b0d1c"/><circle cx="200" cy="462" r="6" fill="#0b0d1c"/><circle cx="444" cy="462" r="6" fill="#0b0d1c"/>
+<rect x="286" y="46" width="72" height="18" rx="2" fill="#1B2430"/>
+<path d="M292 58 h6 v-6 h6 v6 h6 v-6 h6 v6 h6 v-6 h6 v6 h6 v-6 h6 v6 h8" fill="none" stroke="#C9A64A" stroke-width="1.2"/>
+<rect x="286" y="64" width="72" height="64" rx="2" fill="#C9CDD2" stroke="#9AA0A6"/>
+<text class="ts" x="322" y="90" text-anchor="middle" fill="#2C2C2C">ESP32-S3</text>
+<text class="ts" x="322" y="106" text-anchor="middle" fill="#2C2C2C">WROOM-1</text>
+<rect x="296" y="334" width="40" height="44" rx="2" fill="#1A1A1A"/>
+<g fill="#B8B8B8"><rect x="290" y="338" width="6" height="3"/><rect x="290" y="346" width="6" height="3"/><rect x="290" y="354" width="6" height="3"/><rect x="290" y="362" width="6" height="3"/><rect x="290" y="370" width="6" height="3"/><rect x="336" y="338" width="6" height="3"/><rect x="336" y="346" width="6" height="3"/><rect x="336" y="354" width="6" height="3"/><rect x="336" y="362" width="6" height="3"/><rect x="336" y="370" width="6" height="3"/></g>
+<rect x="298" y="456" width="42" height="18" rx="5" fill="#A7ADB3" stroke="#6F757B"/><rect x="306" y="462" width="26" height="6" rx="3" fill="#3A3F44"/>
+<text class="ts" x="319" y="450" text-anchor="middle" fill="#E8E0F2">USB</text>
+<rect x="396" y="424" width="44" height="50" rx="3" fill="#1C1C1C"/><circle cx="418" cy="446" r="9" fill="#333"/>
+<rect x="222" y="418" width="24" height="24" rx="3" fill="#2B2B2B"/><circle cx="234" cy="430" r="7" fill="#111"/>
+<text class="ts" x="234" y="456" text-anchor="middle" fill="#E8E0F2">BOOT</text>
+<text class="ts" x="322" y="410" text-anchor="middle" fill="#E8E0F2">ESP32-S3 UNO</text>
+<rect x="190" y="60" width="12" height="328" fill="#151515"/>
+<rect x="442" y="60" width="12" height="130" fill="#151515"/>
+<rect x="442" y="220" width="12" height="174" fill="#151515"/>
+<g fill="#5A5A5A"><rect x="193" y="67" width="6" height="6"/><rect x="193" y="89" width="6" height="6"/><rect x="193" y="111" width="6" height="6"/><rect x="193" y="133" width="6" height="6"/><rect x="193" y="155" width="6" height="6"/><rect x="193" y="177" width="6" height="6"/><rect x="193" y="199" width="6" height="6"/><rect x="193" y="221" width="6" height="6"/><rect x="193" y="243" width="6" height="6"/><rect x="193" y="265" width="6" height="6"/><rect x="193" y="287" width="6" height="6"/><rect x="193" y="309" width="6" height="6"/><rect x="193" y="331" width="6" height="6"/><rect x="193" y="353" width="6" height="6"/><rect x="193" y="375" width="6" height="6"/>
+<rect x="445" y="67" width="6" height="6"/><rect x="445" y="89" width="6" height="6"/><rect x="445" y="111" width="6" height="6"/><rect x="445" y="133" width="6" height="6"/><rect x="445" y="155" width="6" height="6"/><rect x="445" y="177" width="6" height="6"/>
+<rect x="445" y="227" width="6" height="6"/><rect x="445" y="249" width="6" height="6"/><rect x="445" y="271" width="6" height="6"/><rect x="445" y="293" width="6" height="6"/><rect x="445" y="315" width="6" height="6"/><rect x="445" y="337" width="6" height="6"/><rect x="445" y="359" width="6" height="6"/><rect x="445" y="381" width="6" height="6"/></g>
+<g fill="#2A1240" stroke="#D4AF37" stroke-width="2"><circle cx="262" cy="136" r="5"/><circle cx="262" cy="158" r="5"/><circle cx="262" cy="180" r="5"/><circle cx="262" cy="202" r="5"/><circle cx="262" cy="224" r="5"/><circle cx="262" cy="246" r="5"/><circle cx="262" cy="268" r="5"/><circle cx="262" cy="290" r="5"/>
+<circle cx="360" cy="230" r="5"/><circle cx="360" cy="252" r="5"/><circle cx="360" cy="274" r="5"/><circle cx="360" cy="296" r="5"/><circle cx="360" cy="318" r="5"/></g>
+<g class="ts">
+<text x="206" y="74" fill="#E8E0F2">RXD</text><text x="206" y="96" fill="#E8E0F2">TXD</text><text x="206" y="118" fill="#BFF3F7">IO18</text><text x="206" y="140" fill="#BFF3F7">IO17</text><text x="206" y="162" fill="#E8E0F2">IO19</text><text x="206" y="184" fill="#E8E0F2">IO20</text><text x="206" y="206" fill="#E8E0F2">IO3</text><text x="206" y="228" fill="#E8E0F2">IO14</text><text x="206" y="250" fill="#E8E0F2">IO21</text><text x="206" y="272" fill="#E8E0F2">IO46</text><text x="206" y="294" fill="#E8E0F2">IO10</text><text x="206" y="316" fill="#E8E0F2">IO11</text><text x="206" y="338" fill="#E8E0F2">IO13</text><text x="206" y="360" fill="#E8E0F2">IO12</text><text x="206" y="382" fill="#FFFFFF">GND</text>
+<text x="272" y="140" fill="#FFD6E5">IO42</text><text x="272" y="162" fill="#FFD6E5">IO41</text><text x="272" y="184" fill="#E8E0F2">IO40</text><text x="272" y="206" fill="#E8E0F2">IO39</text><text x="272" y="228" fill="#E8E0F2">IO38</text><text x="272" y="250" fill="#E8E0F2">IO37</text><text x="272" y="272" fill="#E8E0F2">IO36</text><text x="272" y="294" fill="#E8E0F2">IO35</text>
+<text x="436" y="74" text-anchor="end" fill="#CDE4FA">IO4</text><text x="436" y="96" text-anchor="end" fill="#CDE4FA">IO5</text><text x="436" y="118" text-anchor="end" fill="#CDE4FA">IO6</text><text x="436" y="140" text-anchor="end" fill="#C8F0E2">IO7</text><text x="436" y="162" text-anchor="end" fill="#A8FFF4">IO1</text><text x="436" y="184" text-anchor="end" fill="#E8E0F2">IO2</text>
+<text x="436" y="234" text-anchor="end" fill="#E8E0F2">VIN</text><text x="436" y="256" text-anchor="end" fill="#FFFFFF">GND</text><text x="436" y="278" text-anchor="end" fill="#FFFFFF">GND</text><text x="436" y="300" text-anchor="end" fill="#FFE2B3">5V</text><text x="436" y="322" text-anchor="end" fill="#FFC9C9">3V3</text><text x="436" y="344" text-anchor="end" fill="#E8E0F2">RST</text><text x="436" y="366" text-anchor="end" fill="#FFE2B3">5V</text><text x="436" y="388" text-anchor="end" fill="#E8E0F2">IO0</text>
+<text x="350" y="234" text-anchor="end" fill="#E8E0F2">IO47</text><text x="350" y="256" text-anchor="end" fill="#E8E0F2">IO48</text><text x="350" y="278" text-anchor="end" fill="#C8F0E2">IO15</text><text x="350" y="300" text-anchor="end" fill="#C8F0E2">IO16</text><text x="350" y="322" text-anchor="end" fill="#E8E0F2">IO45</text>
+</g>
+</g>
+
+<g id="c-oled" class="comp">
+<rect x="30" y="140" width="136" height="108" rx="6" fill="#1F4E9A" stroke="#123366" stroke-width="1.5"/>
+<g fill="#D4AF37"><circle cx="52" cy="148" r="3.5"/><circle cx="78" cy="148" r="3.5"/><circle cx="104" cy="148" r="3.5"/><circle cx="130" cy="148" r="3.5"/></g>
+<g font-size="9.5" font-weight="600" text-anchor="middle" fill="#fff"><text x="52" y="163">GND</text><text x="78" y="163">VCC</text><text x="104" y="163">SCL</text><text x="130" y="163">SDA</text></g>
+<rect x="40" y="169" width="116" height="70" rx="2" fill="#0B0B0B"/>
+<g fill="#8FE9FF" stroke="none"><ellipse cx="64" cy="206" rx="8" ry="9"/><ellipse cx="98" cy="206" rx="8" ry="9"/>
+<path d="M80 189C70 189 62 184 58 176C70 174 78 179 81 186C84 179 92 174 104 176C100 184 92 189 82 189Z"/></g>
+<g fill="#0B0B0B"><circle cx="64" cy="207" r="5"/><circle cx="98" cy="207" r="5"/></g><g fill="#8FE9FF"><circle cx="62" cy="204" r="1.8"/><circle cx="96" cy="204" r="1.8"/></g>
+<path d="M75 222Q81 228 87 222" fill="none" stroke="#8FE9FF" stroke-width="1.8" stroke-linecap="round"/>
+<rect x="126" y="176" width="16" height="40" rx="3" fill="none" stroke="#8FE9FF" stroke-width="1.5"/><rect x="129" y="192" width="10" height="21" fill="#8FE9FF"/>
+<text x="134" y="231" font-size="11" font-weight="700" text-anchor="middle" fill="#8FE9FF">55%</text>
+<text class="th lbl" x="98" y="268" text-anchor="middle">OLED 0.96" 128x64</text>
+</g>
+<g id="c-mic" class="comp">
+<circle cx="635" cy="124" r="62" fill="#2B2F36" stroke="#15181C" stroke-width="2"/>
+<circle cx="635" cy="124" r="8" fill="#B8BDC2"/><circle cx="635" cy="124" r="3.5" fill="#111"/>
+<g fill="#C8CCD0" stroke="#8E959C" stroke-width="1"><circle cx="611" cy="84" r="5"/><circle cx="635" cy="84" r="5"/><circle cx="659" cy="84" r="5"/><circle cx="611" cy="164" r="5"/><circle cx="635" cy="164" r="5"/><circle cx="659" cy="164" r="5"/></g>
+<g class="ts" text-anchor="middle" fill="#FFFFFF">
+<text x="611" y="104">L/R</text><text x="635" y="104">WS</text><text x="661" y="104">SCK</text>
+<text x="611" y="152">SD</text><text x="635" y="152">VDD</text><text x="663" y="152">GND</text></g>
+<text class="th lbl" x="706" y="129">INMP441</text>
+</g>
+
+<g id="c-amp" class="comp">
+<rect x="550" y="330" width="150" height="120" rx="8" fill="#6A2C91" stroke="#45195F" stroke-width="1.5"/>
+<text class="ts" x="560" y="352" fill="#FFFFFF">MAX98357A</text><text class="ts" x="560" y="370" fill="#E6D5F2">I2S Amp</text>
+<rect x="622" y="378" width="24" height="24" rx="2" fill="#151515"/>
+<g fill="#D9C27A"><rect x="656" y="384" width="12" height="6" rx="1"/><rect x="674" y="384" width="12" height="6" rx="1"/><rect x="570" y="384" width="12" height="6" rx="1"/></g>
+<g fill="#C8CCD0" stroke="#8E959C" stroke-width="1"><circle cx="664" cy="344" r="5"/><circle cx="686" cy="344" r="5"/></g>
+<text class="ts" x="664" y="366" text-anchor="middle" fill="#FFFFFF">+</text><text class="ts" x="686" y="366" text-anchor="middle" fill="#FFFFFF">−</text>
+<g fill="#C8CCD0" stroke="#8E959C" stroke-width="1"><circle cx="562" cy="440" r="5"/><circle cx="583" cy="440" r="5"/><circle cx="604" cy="440" r="5"/><circle cx="625" cy="440" r="5"/><circle cx="646" cy="440" r="5"/><circle cx="667" cy="440" r="5"/><circle cx="688" cy="440" r="5"/></g>
+<g class="ts" text-anchor="middle">
+<text x="562" y="428" fill="#FFFFFF">LRC</text><text x="604" y="428" fill="#FFFFFF">DIN</text><text x="646" y="428" fill="#FFFFFF">SD</text><text x="688" y="428" fill="#FFFFFF">Vin</text>
+<text x="583" y="414" fill="#E6D5F2">BCLK</text><text x="625" y="414" fill="#E6D5F2">GAIN</text><text x="667" y="414" fill="#E6D5F2">GND</text></g>
+</g>
+<g id="c-spk" class="comp">
+<circle cx="675" cy="286" r="32" fill="#2B2B2B" stroke="#555" stroke-width="2"/><circle cx="675" cy="286" r="20" fill="#3C3C3C"/><circle cx="675" cy="286" r="7" fill="#1A1A1A"/>
+<text class="ts sub" x="634" y="291" text-anchor="end">Bocina</text>
+</g>
+<g id="c-sensor" class="comp">
+<rect x="800" y="110" width="130" height="126" rx="7" fill="#12645C" stroke="#0A3F3A" stroke-width="1.5"/>
+<g fill="#D4AF37" stroke="#8a6d10" stroke-width="1"><circle cx="808" cy="135" r="4.5"/><circle cx="808" cy="160" r="4.5"/><circle cx="808" cy="185" r="4.5"/><circle cx="808" cy="210" r="4.5"/><circle cx="922" cy="160" r="4.5"/><circle cx="922" cy="190" r="4.5"/></g>
+<g class="ts" fill="#fff"><text x="818" y="139">VCC</text><text x="818" y="164">GND</text><text x="818" y="189" opacity=".6">DO</text><text x="818" y="214">AO</text></g>
+<rect x="862" y="124" width="26" height="26" rx="3" fill="#2F6BD6"/><circle cx="875" cy="137" r="8" fill="#E9EDF2"/><path d="M870 137h10M875 132v10" stroke="#555" stroke-width="2"/>
+<rect x="864" y="168" width="28" height="20" rx="2" fill="#151515"/><g fill="#B8B8B8"><rect x="867" y="164" width="3" height="4"/><rect x="874" y="164" width="3" height="4"/><rect x="881" y="164" width="3" height="4"/><rect x="867" y="188" width="3" height="4"/><rect x="874" y="188" width="3" height="4"/><rect x="881" y="188" width="3" height="4"/></g>
+<circle cx="866" cy="216" r="3.5" fill="#FF5A5A"/><circle cx="884" cy="216" r="3.5" fill="#3BE37C"/>
+<text class="th lbl" x="865" y="258" text-anchor="middle">Módulo YL-69</text>
+</g>
+<g id="c-plant" class="comp"><g id="maceta" transform="translate(1050 680)"><g class="planta"></g><rect x="72" y="-96" width="28" height="36" rx="3" fill="#1C7A5E" stroke="#0D4433"/><circle cx="80" cy="-90" r="3.500" fill="#D4AF37"/><circle cx="92" cy="-90" r="3.500" fill="#D4AF37"/><g fill="#D9DEE4" stroke="#8E959C" stroke-width=".8"><rect x="74" y="-61" width="9" height="62"/><rect x="89" y="-61" width="9" height="62"/></g>
+<path d="M-88 0H128L106 150Q105 158 96 158H-56Q-65 158 -66 150Z" fill="#C4633A" stroke="#7E3A1E" stroke-width="1.5"/>
+<path d="M-76 6H116L106 84Q84 92 62 84T18 86T-26 84T-65 84Z" fill="#4A2E1F"/>
+<g fill="#7A5236"><circle cx="-48" cy="30" r="3"/><circle cx="-20" cy="62" r="2.500"/><circle cx="34" cy="70" r="3"/><circle cx="54" cy="28" r="2.500"/><circle cx="-54" cy="66" r="2"/><circle cx="60" cy="60" r="2"/></g>
+<path d="M0 4C-2 22-14 28-22 40M0 4C2 26 6 34 4 54M0 4C6 20 20 24 28 40" fill="none" stroke="#C9A67A" stroke-width="2.500" stroke-linecap="round"/>
+<g fill="#D9DEE4" stroke="#8E959C" stroke-width=".8"><path d="M74 8H83V54L78.500 62L74 54Z"/><path d="M89 8H98V54L93.500 62L89 54Z"/></g><rect x="-100" y="-26" width="240" height="32" rx="6" fill="#DB7A4C" stroke="#7E3A1E" stroke-width="1.5"/><path d="M-90 -18H60" stroke="#F2A27A" stroke-width="3" stroke-linecap="round" opacity=".7"/><text class="th lbl" x="110" y="-78">Sonda</text><text class="ts sub" x="110" y="-62">YL-69</text></g></g>
+<g id="c-tip" class="comp">
+<rect x="380" y="606" width="80" height="50" rx="4" fill="#AEB4BB" stroke="#7A8088"/><circle cx="420" cy="625" r="9" fill="var(--bg)" stroke="#7A8088"/>
+<g fill="#C9CED4" stroke="#8E959C" stroke-width=".8"><rect x="388.500" y="696" width="7" height="46"/><rect x="416.500" y="696" width="7" height="46"/><rect x="444.500" y="696" width="7" height="46"/></g>
+<rect x="378" y="644" width="84" height="54" rx="4" fill="#1B1D21" stroke="#3A3F47"/>
+<text class="th" x="420" y="667" text-anchor="middle" fill="#fff">TIP122</text>
+<g class="th" text-anchor="middle"><text x="392" y="690" fill="#FFE45C">B</text><text x="420" y="690" fill="#7FC4FF">C</text><text x="448" y="690" fill="#C9CEDC">E</text></g>
+<text class="th lbl" x="368" y="630" text-anchor="end">Transistor TIP122</text><text class="ts sub" x="368" y="648" text-anchor="end">visto de frente:</text><text class="ts sub" x="368" y="664" text-anchor="end">Base · Colector · Emisor</text><text class="ts sub" x="368" y="684" text-anchor="end">Pestaña = Colector</text>
+</g>
+<g id="c-rb" class="comp">
+<rect x="232" y="846" width="76" height="8" rx="2" fill="#C9CED4"/><rect x="244" y="840" width="52" height="20" rx="8" fill="#E4C99A" stroke="#A98B55"/>
+<rect x="252" y="840" width="5" height="20" fill="#6D3B1A"/><rect x="262" y="840" width="5" height="20" fill="#111"/><rect x="272" y="840" width="5" height="20" fill="#C62828"/><rect x="284" y="840" width="4" height="20" fill="#C9A227"/>
+<text class="ts lbl" x="270" y="830" text-anchor="middle">1 kΩ</text>
+</g>
+<g id="c-r10k" class="comp">
+<rect x="478" y="784" width="8" height="52" rx="2" fill="#C9CED4"/><rect x="472" y="788" width="20" height="44" rx="8" fill="#E4C99A" stroke="#A98B55"/>
+<rect x="472" y="795" width="20" height="4" fill="#6D3B1A"/><rect x="472" y="803" width="20" height="4" fill="#111"/><rect x="472" y="811" width="20" height="4" fill="#EF7D1A"/><rect x="472" y="821" width="20" height="3" fill="#C9A227"/>
+<text class="ts lbl" x="500" y="815">10 kΩ</text>
+</g>
+<g id="c-pump" class="comp">
+<path d="M812 690L820 830Q821 836 828 836H906Q913 836 914 830L922 690" fill="rgba(160,220,255,.10)"/>
+<path id="agua" d="M814.500 722Q827 716 840 722T866 722T892 722T919.500 722L914 828Q913 834 906 834H828Q821 834 820 828Z" fill="#2E9BFF" fill-opacity=".45"/>
+<rect x="840" y="778" width="58" height="42" rx="9" fill="#23272E" stroke="#5B6572"/><g stroke="#5B6572" stroke-width="2"><path d="M850 788v22M857 788v22M864 788v22"/></g><circle cx="882" cy="800" r="10" fill="#39414C" stroke="#5B6572"/>
+<path d="M888 779V628Q888 600 914 600H934Q960 600 960 624V634" fill="none" stroke="#BFE9FF" stroke-opacity=".55" stroke-width="11"/>
+<path d="M888 779V628Q888 600 914 600H934Q960 600 960 624V634" fill="none" stroke="var(--hose)" stroke-width="7"/>
+<path class="hosewater" d="M888 779V628Q888 600 914 600H934Q960 600 960 624V634"/>
+<g class="gotas" fill="#4DB8FF"><path d="M960 634c-4 6-4 10 0 10s4-4 0-10"/><path d="M960 634c-4 6-4 10 0 10s4-4 0-10"/><path d="M960 634c-4 6-4 10 0 10s4-4 0-10"/></g>
+<path d="M792 640C826 640 828 690 844 786" fill="none" stroke="#E04848" stroke-width="2.6"/><path d="M792 670C816 668 822 710 842 796" fill="none" stroke="#6E7686" stroke-width="2.6"/>
+<path d="M812 690L820 830Q821 836 828 836H906Q913 836 914 830L922 690" fill="none" stroke="#BFE9FF" stroke-opacity=".8" stroke-width="2.500"/>
+<rect x="750" y="624" width="44" height="62" rx="5" fill="#20303A" stroke="#4C6A78"/><g fill="#C8CCD0" stroke="#8E959C"><circle cx="760" cy="640" r="4.5"/><circle cx="760" cy="670" r="4.5"/></g>
+<g class="th" fill="#fff" text-anchor="middle"><text x="780" y="645">+</text><text x="780" y="675">−</text></g>
+<text class="th lbl" x="867" y="858" text-anchor="middle">Bomba de agua</text>
+</g>
+<g id="c-diode" class="comp">
+<rect x="680" y="680" width="20" height="36" rx="3" fill="#17191D" stroke="#7B828C"/><rect x="680" y="685" width="20" height="7" fill="#E6EAF0"/>
+<text class="ts lbl" x="672" y="703" text-anchor="end">1N4007</text>
+</g>
+<g id="c-cap" class="comp">
+<rect x="517" y="668" width="26" height="56" rx="5" fill="#1E3F8A" stroke="#6F9BFF"/><rect x="517" y="708" width="26" height="12" fill="#D8E0EE"/><path d="M525 714h10" stroke="#1E3F8A" stroke-width="2.500"/>
+<text class="ts lbl" x="551" y="690">470 µF</text><text class="ts sub" x="551" y="720">franja (−)</text>
+</g>
+
+<g id="wires"></g>
+<g id="flows"></g>
+<g id="dots"></g>
+<g id="fx"></g>
+</g>
+</svg>
+
+<aside id="cap">
+  <div id="stepnum"></div>
+  <h1 id="ttl"></h1>
+  <p id="sub"></p>
+  <ul id="conns"></ul>
+  <div id="warn"></div>
+</aside>
+</div>
+
+<div id="intro">
+  <svg viewBox="-130 -178 300 340" xmlns="http://www.w3.org/2000/svg"><g id="maceta0"><g class="planta"></g>
+<path d="M-88 0H128L106 150Q105 158 96 158H-56Q-65 158 -66 150Z" fill="#C4633A" stroke="#7E3A1E" stroke-width="1.5"/>
+<path d="M-76 6H116L106 84Q84 92 62 84T18 86T-26 84T-65 84Z" fill="#4A2E1F"/>
+<g fill="#7A5236"><circle cx="-48" cy="30" r="3"/><circle cx="-20" cy="62" r="2.500"/><circle cx="34" cy="70" r="3"/><circle cx="54" cy="28" r="2.500"/><circle cx="-54" cy="66" r="2"/><circle cx="60" cy="60" r="2"/></g>
+<path d="M0 4C-2 22-14 28-22 40M0 4C2 26 6 34 4 54M0 4C6 20 20 24 28 40" fill="none" stroke="#C9A67A" stroke-width="2.500" stroke-linecap="round"/>
+<rect x="-100" y="-26" width="240" height="32" rx="6" fill="#DB7A4C" stroke="#7E3A1E" stroke-width="1.5"/><path d="M-90 -18H60" stroke="#F2A27A" stroke-width="3" stroke-linecap="round" opacity=".7"/></g></svg>
+  <div class="k">TUTORIAL · ESP32-S3 + IA</div>
+  <h1>PLANTA IA</h1>
+  <p>La planta que te regaña y se riega sola</p>
+  <div class="press">Presiona ENTER ▶</div>
+</div>
+<div id="tip"></div>
+<div id="prog"></div>
+<div id="hint">ENTER / clic ▶ siguiente · ← atrás · rueda = zoom · arrastrar = mover · 0 = vista normal · F pantalla completa · H ocultar ayuda</div>
+
+<script>
+const C={"v3": "#FF5A5A", "v5": "#FFA62B", "gnd": "#AEB6CC", "oled": "#FF7AC0", "oled2": "#FFB3DC", "mic": "#A98BFF", "mic2": "#CDBBFF", "mic3": "#7F6BFF", "amp": "#A6E22E", "amp2": "#D3F58A", "amp3": "#6FBF2A", "soil": "#1FE0D0", "soil2": "#9CF5EA", "base": "#FFE45C", "pull": "#D9A6FF", "water": "#3FA9FF"};
+const W={
+ sda:{g:"Pantalla OLED",c:C.oled,t:["IO41","SDA"],d:"M257 158H244V62H130V143"},
+ scl:{g:"Pantalla OLED",c:C.oled2,t:["IO42","SCL"],d:"M262 131V54H104V143"},
+ ovcc:{g:"Pantalla OLED",c:C.v3,t:["3V3","VCC"],d:"M452 318H508V552H16V108H78V143"},
+ ognd:{g:"Pantalla OLED",c:C.gnd,t:["GND","GND"],d:"M190 378H28V120H52V143"},
+ ws:{g:"Micrófono INMP441",c:C.mic,t:["IO4","WS"],d:"M452 70H520V48H635V78"},
+ sck:{g:"Micrófono INMP441",c:C.mic2,t:["IO5","SCK"],d:"M452 92H508V38H659V78"},
+ sd:{g:"Micrófono INMP441",c:C.mic3,t:["IO6","SD"],d:"M452 114H532V200H611V170"},
+ vdd:{g:"Micrófono INMP441",c:C.v3,t:["3V3","VDD"],d:"M508 318V210H635V170",dot:[508,318,C.v3]},
+ mgnd:{g:"Micrófono INMP441",c:C.gnd,t:["GND","GND"],d:"M452 252H496V220H659V170"},
+ lr:{g:"Micrófono INMP441",c:C.gnd,t:["GND","L/R"],d:"M556 220V62H611V78",dot:[556,220,C.gnd]},
+ din:{g:"Amplificador MAX98357A",c:C.amp,t:["IO7","DIN"],d:"M452 136H484V490H604V446"},
+ bclk:{g:"Amplificador MAX98357A",c:C.amp2,t:["IO15","BCLK"],d:"M366 274H392V526H583V446"},
+ lrc:{g:"Amplificador MAX98357A",c:C.amp3,t:["IO16","LRC"],d:"M366 296H380V538H562V446"},
+ vin:{g:"Amplificador MAX98357A",c:C.v5,t:["5V","Vin"],d:"M452 362H460V514H688V446"},
+ agnd:{g:"Amplificador MAX98357A",c:C.gnd,t:["GND","GND"],d:"M452 274H470V502H667V446"},
+ spkp:{g:"Amplificador MAX98357A",c:C.amp,t:["Salida +","Bocina +"],d:"M664 338V316"},
+ spkn:{g:"Amplificador MAX98357A",c:C.amp3,t:["Salida −","Bocina −"],d:"M686 338V316"},
+ ao:{g:"Sensor YL-69",c:C.soil,t:["IO1","AO"],d:"M452 158H544V238H790V210H803"},
+ svcc:{g:"Sensor YL-69",c:C.soil2,t:["IO18","VCC"],d:"M190 114H176V22H782V135H803"},
+ sgnd:{g:"Sensor YL-69",c:C.gnd,t:["GND","GND"],d:"M659 220H770V160H803",dot:[659,220,C.gnd]},
+ pr1:{g:"Sensor YL-69",c:C.soil,t:["Módulo","Sonda (cable 1)"],d:"M927 160H1142V586"},
+ pr2:{g:"Sensor YL-69",c:C.soil,t:["Módulo","Sonda (cable 2)"],d:"M927 190H1130V586"},
+ g1:{g:"Transistor TIP122",c:C.base,t:["IO17","1 kΩ"],d:"M190 136H172V850H232"},
+ g2:{g:"Transistor TIP122",c:C.base,t:["1 kΩ","Base"],d:"M308 850H392V742"},
+ src:{g:"Transistor TIP122",c:C.gnd,t:["Emisor","GND"],d:"M448 742V752H482V502",dot:[482,502,C.gnd]},
+ g3:{g:"Transistor TIP122",c:C.pull,t:["Base","10 kΩ"],d:"M392 850H482V836",dot:[392,850,C.pull]},
+ g4:{g:"Transistor TIP122",c:C.pull,t:["10 kΩ","Emisor"],d:"M482 784V776A6 6 0 0 0 482 764V752",dot:[482,752,C.gnd]},
+ pplus:{g:"Bomba de agua",c:C.v5,t:["5V","Bomba +"],d:"M452 296H496V640H755"},
+ pminus:{g:"Bomba de agua",c:C.water,t:["Colector","Bomba −"],d:"M420 742V770H722V670H755"},
+ d1:{g:"Bomba de agua",c:C.v5,t:["Diodo (franja)","5V"],d:"M690 680V640",dot:[690,640,C.v5]},
+ d2:{g:"Bomba de agua",c:C.water,t:["Diodo (otro lado)","Colector"],d:"M690 716V770",dot:[690,770,C.water]},
+ c1:{g:"Bomba de agua",c:C.v5,t:["Capacitor (+)","5V"],d:"M530 668V640",dot:[530,640,C.v5]},
+ c2:{g:"Bomba de agua",c:C.gnd,t:["Capacitor (franja)","GND"],d:"M530 724V752H482"}
+};
+const FULL=[0,0,1260,880];
+const STEPS=[
+ {intro:true,view:FULL},
+ {n:"Paso 1",title:"ESP32-S3 N16R8",sub:"El cerebro de la planta.",comps:["c-board"],wires:[],view:[130,18,384,482]},
+ {n:"Paso 2",title:"Pantalla OLED",sub:"Aquí muestra su humedad y su estado.",comps:["c-oled"],wires:["sda","scl","ovcc","ognd"],view:[-312,5,844,560]},
+ {n:"Paso 3",title:"Micrófono INMP441",sub:"Con esto te escucha. Siempre a 3V3, nunca a 5V.",comps:["c-mic"],wires:["ws","sck","sd","vdd","mgnd","lr"],view:[386,15,498,330]},
+ {n:"Paso 4",title:"Amplificador MAX98357A + bocina",sub:"Con esto te regaña. GAIN y SD sin conectar.",comps:["c-amp","c-spk"],wires:["din","bclk","lrc","vin","agnd","spkp","spkn"],view:[293,122,664,440]},
+ {n:"Paso 5",title:"Sensor YL-69",sub:"Con esto siente la sed. Solo se entierran las puntas.",comps:["c-sensor","c-plant"],wires:["ao","svcc","sgnd","pr1","pr2"],notes:["<b>DO</b> sin conectar"],warn:"⚠️ Nunca a 5V: dañaría el pin IO1 del ESP32.",view:[171,-8,1300,866]},
+ {n:"Paso 6",title:"Transistor TIP122",sub:"La llave electrónica del agua.",comps:["c-tip","c-rb","c-r10k"],wires:["g1","g2","src","g3","g4"],view:[-216,105,1160,770]},
+ {n:"Paso 7",title:"Bomba de agua",sub:"Aquí se pone a trabajar.",comps:["c-pump","c-diode","c-cap"],wires:["pplus","pminus","d1","d2","c1","c2"],warn:"⚠️ Usa un cargador de 5V y 2A o más. El agua, lejos de la electrónica.",view:[395,270,925,612]},
+ {n:"¡Listo!",title:"¡Tu planta está viva!",sub:"Graba el firmware y salúdala: el sensor se calibra solo.",comps:[],wires:[],final:true,view:FULL}
+];
+const NS="http://www.w3.org/2000/svg";
+const svg=document.getElementById("svg"),wg=document.getElementById("wires"),fg=document.getElementById("flows"),dg=document.getElementById("dots"),fx=document.getElementById("fx");
+const cap=document.getElementById("cap"),conns=document.getElementById("conns");
+let cur=0,token=0;
+
+/* ---------- camara (viewBox animado) ---------- */
+let vb=FULL.slice(),camRAF=0;
+function setVB(v){svg.setAttribute("viewBox",v.map(n=>n.toFixed(2)).join(" "))}
+function cam(target,ms=1100){
+  cancelAnimationFrame(camRAF);const from=vb.slice(),t0=performance.now();
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  (function f(now){const t=Math.min(1,(now-t0)/ms),e=ease(t);vb=from.map((a,i)=>a+(target[i]-a)*e);setVB(vb);if(t<1)camRAF=requestAnimationFrame(f)})(t0);
+}
+
+/* ---------- la planta: v = 0 marchita y triste, v = 1 derecha y sonriente ---------- */
+function drawPlant(g,v){
+  const L=(a,b)=>a+(b-a)*v,mix=(a,b)=>"rgb("+a.map((n,i)=>Math.round(Math.max(0,Math.min(255,L(n,b[i]))))).join(",")+")";
+  const verde=mix([148,132,62],[46,204,113]),claro=mix([176,160,88],[110,235,160]),osc=mix([96,82,36],[16,110,72]),flor=mix([150,110,90],[31,224,208]);
+  const cx=L(34,-8),cy=L(-150,-110),tx=L(-32,0),ty=L(-94,-205),rot=L(-28,0),n=x=>x.toFixed(1);
+  const at=t=>{const u=1-t;return[2*u*t*cx+t*t*tx,2*u*t*cy+t*t*ty]};
+  const leaf=(t,lado,len,a0,a1)=>{const p=at(t),a=L(a0,a1);return '<g transform="translate('+n(p[0])+' '+n(p[1])+') scale('+lado+' 1) rotate('+n(a)+')"><path d="M0 0C'+len*.25+' -20 '+len*.7+' -20 '+len+' 0C'+len*.7+' 13 '+len*.25+' 13 0 0Z" fill="'+verde+'" stroke="'+osc+'" stroke-width="1.5"/><path d="M4 0H'+len*.8+'" stroke="'+claro+'" stroke-width="1.8" stroke-linecap="round"/></g>'};
+  const corona=[-42,0,42].map(a=>'<path transform="rotate('+n(a*L(1.5,1))+' 0 -30)" d="M0 -34C-13 -46 -11 -62 0 -72C11 -62 13 -46 0 -34Z" fill="'+(a?verde:claro)+'" stroke="'+osc+'" stroke-width="1.5"/>').join("");
+  const ojo=x=>'<ellipse cx="'+x+'" cy="-2" rx="7.5" ry="'+n(L(6,9.5))+'" fill="#10231B"/><circle cx="'+(x-2.4)+'" cy="'+n(L(-3,-6))+'" r="2.8" fill="#fff"/><circle cx="'+(x+2.4)+'" cy="'+n(L(1,1.5))+'" r="1.3" fill="#fff"/>';
+  const ceja=s=>'<path d="M'+s*24+' '+n(L(-11,-15))+'L'+s*9+' '+n(L(-18,-21))+'" stroke="'+osc+'" stroke-width="2.6" stroke-linecap="round" fill="none"/>';
+  g.innerHTML='<path d="M0 0Q'+n(cx)+' '+n(cy)+' '+n(tx)+' '+n(ty)+'" fill="none" stroke="'+osc+'" stroke-width="11" stroke-linecap="round"/><path d="M0 0Q'+n(cx)+' '+n(cy)+' '+n(tx)+' '+n(ty)+'" fill="none" stroke="'+verde+'" stroke-width="7.5" stroke-linecap="round"/>'
+   +leaf(.3,1,58,62,-24)+leaf(.42,-1,56,70,-28)+leaf(.62,1,46,74,-34)
+   +'<g transform="translate('+n(tx)+' '+n(ty)+') rotate('+n(rot)+')">'+corona+'<circle cx="0" cy="-72" r="'+n(L(3,6))+'" fill="'+flor+'"/>'
+   +'<ellipse cx="0" cy="0" rx="42" ry="38" fill="'+verde+'" stroke="'+osc+'" stroke-width="2"/><ellipse cx="-14" cy="-22" rx="13" ry="6" fill="'+claro+'" opacity=".6" transform="rotate(-24 -14 -22)"/>'
+   +ojo(-16)+ojo(16)+ceja(-1)+ceja(1)
+   +'<g fill="#FF8FA8" opacity="'+n(L(0,.75))+'"><ellipse cx="-28" cy="11" rx="6" ry="3.5"/><ellipse cx="28" cy="11" rx="6" ry="3.5"/></g>'
+   +'<path d="M-11 '+n(L(22,13))+'Q0 '+n(L(10,29))+' 11 '+n(L(22,13))+'" fill="none" stroke="#10231B" stroke-width="3" stroke-linecap="round"/>'
+   +'<path d="M22 8c-5 8-5 13 0 13s5-5 0-13" fill="#4DB8FF" opacity="'+n(Math.max(0,1-v*2.5))+'"/></g>';
+}
+let vida=0,vidaRAF=0;
+const planta=document.querySelector("#maceta .planta");
+function setVida(v){cancelAnimationFrame(vidaRAF);vida=v;drawPlant(planta,v)}
+function revivir(my){
+  svg.classList.add("regando");
+  const t0=performance.now()+1300,ms=2800;
+  (function f(){
+    if(my!==token)return;
+    const t=Math.max(0,Math.min(1,(performance.now()-t0)/ms)),c=1.4,e=1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2);
+    drawPlant(planta,t?e:0);
+    if(t<1)vidaRAF=requestAnimationFrame(f);
+  })();
+}
+
+/* ---------- utilidades ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e}
+function ring(x,y,color){const r=el("circle",{cx:x,cy:y,r:6,class:"ring",stroke:color},fx);setTimeout(()=>r.remove(),1500)}
+function addConn(id,animate){
+  const w=W[id],li=document.createElement("li");li.dataset.id=id;
+  li.addEventListener("mouseenter",()=>hl(id,true));li.addEventListener("mouseleave",()=>hl(id,false));
+  li.innerHTML='<span class="chip" style="background:'+w.c+';color:'+w.c+'"></span><span><b>'+w.t[0]+'</b> → '+w.t[1]+'</span>';
+  conns.appendChild(li);
+  if(animate)requestAnimationFrame(()=>requestAnimationFrame(()=>li.classList.add("in")));else li.classList.add("in");
+}
+function addNote(html){const li=document.createElement("li");li.className="nota";li.innerHTML='<span class="chip"></span><span>'+html+'</span>';conns.appendChild(li);requestAnimationFrame(()=>requestAnimationFrame(()=>li.classList.add("in")))}
+const tip=document.getElementById("tip");
+let hovered=null;
+const hiG=el("g",{id:"hi"},document.getElementById("scene"));hiG.style.pointerEvents="none";
+function clearAll(){
+  hovered=null;tip.style.display="none";hiG.innerHTML="";
+  document.querySelectorAll("#conns li.hl").forEach(li=>li.classList.remove("hl"));
+}
+function hl(id,on){
+  if(!on){clearAll();return}
+  if(hovered===id)return;
+  clearAll();hovered=id;
+  const c=W[id].c;
+  const q=el("path",{d:W[id].d,fill:"none",stroke:c,"stroke-width":7,"stroke-linecap":"round","stroke-linejoin":"round"},hiG);
+  q.style.filter="drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px "+c+") drop-shadow(0 0 20px "+c+")";
+  document.querySelectorAll('#conns li[data-id="'+id+'"]').forEach(li=>li.classList.add("hl"));
+}
+function wireEl(id){
+  const w=W[id];
+  const g=el("g",{class:"wg","data-id":id},wg);
+  const p=el("path",{d:w.d,class:"wire",stroke:w.c},g);p.style.filter="drop-shadow(0 0 3px "+w.c+")";
+  const h=el("path",{d:w.d,class:"hit"},g);
+  h.addEventListener("mouseenter",()=>{hl(id,true);tip.innerHTML='<span style="color:'+w.c+'">●</span> <b>'+w.t[0]+'</b> → '+w.t[1];tip.style.display="block"});
+  h.addEventListener("mousemove",e=>{tip.style.left=(e.clientX+16)+"px";tip.style.top=(e.clientY+16)+"px"});
+  h.addEventListener("mouseleave",()=>clearAll());
+  return p;
+}
+
+function drawWire(id,my){
+  return new Promise(res=>{
+    const w=W[id],p=wireEl(id),len=p.getTotalLength();
+    p.style.strokeDasharray=len;p.style.strokeDashoffset=len;
+    const sp=el("circle",{r:4.5,fill:"#fff",class:"spark"},fx);sp.style.color=w.c;
+    const a=p.getPointAtLength(0);ring(a.x,a.y,w.c);
+    const dur=Math.max(650,Math.min(1500,len*2.6)),t0=performance.now();
+    (function f(now){
+      if(my!==token){sp.remove();p.style.strokeDashoffset=0;return res()}
+      const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,3);
+      p.style.strokeDashoffset=len*(1-e);
+      const q=p.getPointAtLength(len*e);sp.setAttribute("cx",q.x);sp.setAttribute("cy",q.y);
+      if(t<1)requestAnimationFrame(f);
+      else{sp.remove();if(w.dot)dot(...w.dot);const b=p.getPointAtLength(len);ring(b.x,b.y,w.c);res()}
+    })(t0);
+  });
+}
+function dot(x,y,c){el("circle",{cx:x,cy:y,r:4.5,fill:c,class:"dot"},dg)}
+function showComp(id,flash){
+  const g=document.getElementById(id);g.classList.add("show");
+  if(flash){g.classList.add("flash");setTimeout(()=>g.classList.remove("flash"),1100)}
+}
+
+/* ---------- pasos ---------- */
+function reset(){
+  token++;svg.classList.remove("regando");setVida(0);clearAll();wg.innerHTML="";fg.innerHTML="";dg.innerHTML="";fx.innerHTML="";conns.innerHTML="";
+  document.querySelectorAll(".comp").forEach(g=>g.classList.remove("show","flash"));
+}
+function applyInstant(s){
+  (s.comps||[]).forEach(id=>showComp(id,false));
+  (s.wires||[]).forEach(id=>{wireEl(id);if(W[id].dot)dot(...W[id].dot)});
+}
+function caption(s){
+  cap.classList.remove("in");conns.innerHTML="";
+  document.getElementById("stepnum").textContent=s.n||"";
+  document.getElementById("ttl").textContent=s.title||"";
+  document.getElementById("sub").textContent=s.sub||"";
+  document.getElementById("warn").textContent=s.warn||"";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>cap.classList.add("in")));
+}
+function flowAll(){
+  fg.innerHTML="";
+  Object.keys(W).forEach(id=>el("path",{d:W[id].d,class:"flow"},fg));
+}
+async function play(s,my){
+  for(const id of s.comps||[]){showComp(id,true);await wait(350);if(my!==token)return}
+  await wait((s.comps||[]).length?450:0);
+  if(my!==token)return;
+  for(const id of s.wires||[]){
+    addConn(id,true);
+    await drawWire(id,my);
+    if(my!==token)return;
+    await wait(120);
+    if(my!==token)return;
+  }
+  (s.notes||[]).forEach(addNote);
+}
+function go(n,animate=true){
+  n=Math.max(0,Math.min(STEPS.length-1,n));cur=n;reset();
+  const s=STEPS[n];
+  document.getElementById("intro").classList.toggle("hide",!s.intro);
+  for(let i=1;i<n;i++)applyInstant(STEPS[i]);
+  if(s.intro){cap.classList.remove("in");cam(s.view,animate?900:1);updProg();return}
+  caption(s);
+  cam(s.view,animate?1100:1);
+  if(s.final){flowAll();revivir(token);
+    document.querySelectorAll(".comp").forEach(g=>{g.classList.add("flash");setTimeout(()=>g.classList.remove("flash"),1400)})}
+  if(animate)play(s,token);
+  else{applyInstant(s);(s.wires||[]).forEach(id=>addConn(id,false));(s.notes||[]).forEach(addNote)}
+  updProg();
+}
+
+/* ---------- progreso y controles ---------- */
+const prog=document.getElementById("prog");
+STEPS.forEach(()=>prog.appendChild(document.createElement("i")));
+function updProg(){[...prog.children].forEach((d,i)=>d.classList.toggle("on",i===cur))}
+document.addEventListener("keydown",e=>{
+  if(["Enter"," ","ArrowRight","PageDown"].includes(e.key)){e.preventDefault();if(cur<STEPS.length-1)go(cur+1)}
+  else if(["ArrowLeft","Backspace","PageUp"].includes(e.key)){e.preventDefault();go(cur-1,false)}
+  else if(e.key==="Home"||e.key==="r"||e.key==="R"){go(0)}
+  else if(e.key==="f"||e.key==="F"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}
+  else if(e.key==="h"||e.key==="H"){document.body.classList.toggle("clean")}
+  else if(e.key==="0"||e.key==="z"||e.key==="Z"){cam(STEPS[cur].view,700)}
+});
+document.addEventListener("mousemove",e=>{if(hovered&&!e.target.closest(".hit,#conns li"))clearAll()});
+document.addEventListener("mouseleave",()=>clearAll());
+window.addEventListener("blur",()=>clearAll());
+/* ---------- zoom con la rueda y arrastrar para moverse ---------- */
+function toSvg(x,y){const pt=svg.createSVGPoint();pt.x=x;pt.y=y;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener("wheel",e=>{
+  e.preventDefault();cancelAnimationFrame(camRAF);
+  const f=Math.pow(1.0015,e.deltaY);            // rueda hacia ti = alejar, hacia adelante = acercar
+  const nw=Math.min(Math.max(vb[2]*f,60),2400),k=nw/vb[2];
+  const p=toSvg(e.clientX,e.clientY);
+  vb=[p.x-(p.x-vb[0])*k,p.y-(p.y-vb[1])*k,nw,vb[3]*k];setVB(vb);
+},{passive:false});
+let drag=null,dragged=false;
+svg.addEventListener("pointerdown",e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY};dragged=false});
+window.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!dragged&&Math.abs(dx)+Math.abs(dy)<4)return;
+  dragged=true;cancelAnimationFrame(camRAF);document.body.style.cursor="grabbing";
+  const sc=1/svg.getScreenCTM().a;
+  vb=[vb[0]-dx*sc,vb[1]-dy*sc,vb[2],vb[3]];setVB(vb);drag={x:e.clientX,y:e.clientY};
+});
+window.addEventListener("pointerup",()=>{drag=null;document.body.style.cursor=""});
+document.addEventListener("click",()=>{if(dragged){dragged=false;return}if(cur<STEPS.length-1)go(cur+1)});
+document.addEventListener("contextmenu",e=>{e.preventDefault();go(cur-1,false)});
+drawPlant(document.querySelector("#maceta0 .planta"),0); // portada: marchita y triste
+// #3 = ir directo al paso 3 · #p3 = reproducir el paso 3
+const m=location.hash.match(/^#(p?)(\d+)$/);
+if(m){const n=+m[2];if(m[1]){go(n-1,false);setTimeout(()=>go(n),50)}else go(n,false)}else go(0,false);
+</script>
+</body>
+</html>

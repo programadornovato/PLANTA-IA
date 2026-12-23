@@ -1,0 +1,9 @@
+# Archivos de compilacion
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/dependencies.lock
+
+# Guion del video (no se publica)
+PASOS VIDEO*.txt
